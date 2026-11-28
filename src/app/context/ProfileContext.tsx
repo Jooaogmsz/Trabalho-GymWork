@@ -10,9 +10,11 @@ export interface ProfileData {
   memberSince: string;
 }
 
+const API_BASE = 'https://trabalho-gymwork-1.onrender.com';
+
 const URLS = {
-  READ:   'http://localhost:3001/api/profile',
-  UPDATE: 'http://localhost:3001/api/profile/update',
+  READ:   `${API_BASE}/api/profile`,
+  UPDATE: `${API_BASE}/api/profile/update`,
 };
 
 async function postJson<T = unknown>(url: string, body?: object): Promise<T> {
