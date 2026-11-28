@@ -9,34 +9,29 @@ const PORT = process.env.PORT || 3001;
 app.use(cors({ origin: '*' }));
 app.use(express.json());
 
-// Banco de dados em arquivo JSON
+// ---------- PERFIL (arquivo JSON local) ----------
 const DB_PATH = path.join(__dirname, 'db.json');
+
+const DEFAULT_DB = {
+  profile: { id: 1, name: 'João Silva', email: 'joao@email.com', age: 24, weight: 78, height: 178, goal: 'Hipertrofia', memberSince: 'junho de 2025' }
+};
 
 function loadDB() {
   try {
     if (!fs.existsSync(DB_PATH)) {
-      fs.writeFileSync(DB_PATH, JSON.stringify({ workouts: [], profile: { id: 1, name: 'João Silva', email: 'joao@email.com', age: 24, weight: 78, height: 178, goal: 'Hipertrofia', memberSince: 'junho de 2025' }, nextId: 1 }));
+      fs.writeFileSync(DB_PATH, JSON.stringify(DEFAULT_DB, null, 2));
     }
     return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
-  } catch { return { workouts: [], profile: { id: 1, name: 'João Silva', email: 'joao@email.com', age: 24, weight: 78, height: 178, goal: 'Hipertrofia', memberSince: 'junho de 2025' }, nextId: 1 }; }
+  } catch {
+    return JSON.parse(JSON.stringify(DEFAULT_DB));
+  }
 }
 
 function saveDB(data) {
   fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2));
 }
 
-
-
-app.post('/api/workouts/read', (req, res) => {
-  const lista = listarTreinos();
-  console.log(`[READ] ${lista.length} treinos`);
-  res.json(lista);
-});
-
-app.get('/api/workouts/read', (req, res) => {
-  res.json(listarTreinos());
-});
-
+// ---------- TREINOS (Google Sheets via Apps Script) ----------
 const SHEETS_URL = process.env.SHEETS_URL || 'https://script.google.com/macros/s/AKfycbwFELy9Ubi7SV33brESibsVRbmGp9GIsH9GJYvNEjBKlkBg5va5ny00ookFcXqMsZ1N/exec';
 
 async function sheets(action, data = {}) {
@@ -67,13 +62,12 @@ app.post('/api/workouts/create', handle('create'));
 app.post('/api/workouts/update', handle('update'));
 app.post('/api/workouts/delete', handle('delete'));
 
+// ---------- PERFIL ----------
+app.get('/api/profile', (req, res) => {
+  const db = loadDB();
+  res.json(db.profile);
+});
 
-
-
-
-
-
-// PROFILE UPDATE
 app.post('/api/profile/update', (req, res) => {
   const { name, email, age, weight, height, goal } = req.body;
   if (!name || !email) return res.status(400).json({ error: 'Nome e E-mail obrigatórios.' });
@@ -83,13 +77,14 @@ app.post('/api/profile/update', (req, res) => {
   console.log('[PROFILE] Perfil atualizado');
   res.json({ success: true });
 });
+
+// ---------- STATUS ----------
 app.get('/', (req, res) => {
-  res.json({ status: 'Gymwork API funcionando!', version: '1.0' });
+  res.json({ status: 'GymWork API funcionando!', version: '1.0' });
 });
 
-
 app.listen(PORT, () => {
-  console.log(`Servidor Gymwork rodando na porta ${PORT}`);
+  console.log(`Servidor GymWork rodando na porta ${PORT}`);
   loadDB();
-  console.log('Banco de dados JSON inicializado!');
+  console.log('Perfil inicializado. Treinos são salvos no Google Sheets.');
 });
