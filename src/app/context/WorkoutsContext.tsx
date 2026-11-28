@@ -11,11 +11,13 @@ export interface Workout {
   notes?: string;
 }
 
+const API_BASE = 'https://trabalho-gymwork-1.onrender.com';
+
 const URLS = {
-  CREATE: 'https://trabalho-gymlog-production.up.railway.app/api/workouts/create',
-  READ:   'https://trabalho-gymlog-production.up.railway.app/api/workouts/read',
-  UPDATE: 'https://trabalho-gymlog-production.up.railway.app/api/workouts/update',
-  DELETE: 'https://trabalho-gymlog-production.up.railway.app/api/workouts/delete',
+  CREATE: `${API_BASE}/api/workouts/create`,
+  READ:   `${API_BASE}/api/workouts/read`,
+  UPDATE: `${API_BASE}/api/workouts/update`,
+  DELETE: `${API_BASE}/api/workouts/delete`,
 };
 
 async function postJson<T = unknown>(url: string, body?: object): Promise<T> {
