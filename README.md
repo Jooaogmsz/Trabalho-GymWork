@@ -1,4 +1,4 @@
-# 💪 GymLog — Diário de Treinos
+# 💪 GymWork — Diário de Treinos
 
 App híbrido para registro e acompanhamento de treinos na academia. Desenvolvido como Atividade de Sistematização da disciplina de Desenvolvimento Mobile.
 
