@@ -32,7 +32,7 @@ function saveDB(data) {
 }
 
 // ---------- TREINOS (Google Sheets via Apps Script) ----------
-const SHEETS_URL = process.env.SHEETS_URL || 'https://script.google.com/macros/s/AKfycbwFELy9Ubi7SV33brESibsVRbmGp9GIsH9GJYvNEjBKlkBg5va5ny00ookFcXqMsZ1N/exec';
+const SHEETS_URL = process.env.SHEETS_URL || ''
 
 async function sheets(action, data = {}) {
   const r = await fetch(SHEETS_URL, {
