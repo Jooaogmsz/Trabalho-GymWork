@@ -32,9 +32,10 @@ function saveDB(data) {
 }
 
 // ---------- TREINOS (Google Sheets via Apps Script) ----------
-const SHEETS_URL = process.env.SHEETS_URL || ''
+const SHEETS_URL = process.env.SHEETS_URL || '';
 
 async function sheets(action, data = {}) {
+  if (!SHEETS_URL) throw new Error('SHEETS_URL não configurada no servidor.');
   const r = await fetch(SHEETS_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -64,6 +65,12 @@ app.post('/api/workouts/delete', handle('delete'));
 
 // ---------- PERFIL ----------
 app.get('/api/profile', (req, res) => {
+  const db = loadDB();
+  res.json(db.profile);
+});
+
+// o app pode chamar o perfil por POST, então aceitamos os dois métodos
+app.post('/api/profile', (req, res) => {
   const db = loadDB();
   res.json(db.profile);
 });
