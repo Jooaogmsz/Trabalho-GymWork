@@ -26,9 +26,9 @@ function saveDB(data) {
 }
 
 // READ
-app.post('/api/workouts/read', (req, res) => {
+function listarTreinos() {
   const db = loadDB();
-  const mapped = db.workouts.map(w => ({
+  return db.workouts.map(w => ({
     RowNumber: w.rowNumber,
     Exercicio: w.exercise,
     Series: w.sets,
@@ -37,8 +37,16 @@ app.post('/api/workouts/read', (req, res) => {
     Data: w.date,
     Observacao: w.notes || ''
   }));
-  console.log(`[READ] ${mapped.length} treinos`);
-  res.json(mapped);
+}
+
+app.post('/api/workouts/read', (req, res) => {
+  const lista = listarTreinos();
+  console.log(`[READ] ${lista.length} treinos`);
+  res.json(lista);
+});
+
+app.get('/api/workouts/read', (req, res) => {
+  res.json(listarTreinos());
 });
 
 // CREATE
@@ -97,10 +105,7 @@ app.get('/', (req, res) => {
   res.json({ status: 'GymLog API funcionando!', version: '1.0' });
 });
 
-app.get('/api/workouts/read', (req, res) => {
-  const db = loadDB();
-  res.json(db.workouts);
-});
+
 app.listen(PORT, () => {
   console.log(`Servidor GymLog rodando na porta ${PORT}`);
   loadDB();
