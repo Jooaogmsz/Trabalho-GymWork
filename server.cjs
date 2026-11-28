@@ -102,12 +102,12 @@ app.post('/api/profile/update', (req, res) => {
   res.json({ success: true });
 });
 app.get('/', (req, res) => {
-  res.json({ status: 'GymLog API funcionando!', version: '1.0' });
+  res.json({ status: 'Gymwork API funcionando!', version: '1.0' });
 });
 
 
 app.listen(PORT, () => {
-  console.log(`Servidor GymLog rodando na porta ${PORT}`);
+  console.log(`Servidor Gymwork rodando na porta ${PORT}`);
   loadDB();
   console.log('Banco de dados JSON inicializado!');
 });
