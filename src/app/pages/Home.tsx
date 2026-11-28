@@ -22,7 +22,7 @@ export default function Home() {
           </div>
 
           <div className="text-center">
-            <h1 className="text-[#6C63FF] text-xl font-semibold">GymLog</h1>
+            <h1 className="text-[#6C63FF] text-xl font-semibold">GymWork</h1>
             <p className="text-[#888] text-sm mt-1">Seu diário de treinos</p>
           </div>
 
