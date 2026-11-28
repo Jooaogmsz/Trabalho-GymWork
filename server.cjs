@@ -25,19 +25,7 @@ function saveDB(data) {
   fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2));
 }
 
-// READ
-function listarTreinos() {
-  const db = loadDB();
-  return db.workouts.map(w => ({
-    RowNumber: w.rowNumber,
-    Exercicio: w.exercise,
-    Series: w.sets,
-    Repeticoes: w.reps,
-    Carga: w.weight,
-    Data: w.date,
-    Observacao: w.notes || ''
-  }));
-}
+
 
 app.post('/api/workouts/read', (req, res) => {
   const lista = listarTreinos();
@@ -49,47 +37,41 @@ app.get('/api/workouts/read', (req, res) => {
   res.json(listarTreinos());
 });
 
-// CREATE
-app.post('/api/workouts/create', (req, res) => {
-  const { Exercicio, Series, Repeticoes, Carga, Data, Observacao } = req.body;
-  if (!Exercicio || !Data) return res.status(400).json({ error: 'Campos obrigatórios ausentes.' });
-  const db = loadDB();
-  const newWorkout = { rowNumber: db.nextId++, exercise: Exercicio, sets: Series, reps: Repeticoes, weight: Carga, date: Data, notes: Observacao || '' };
-  db.workouts.push(newWorkout);
-  saveDB(db);
-  console.log(`[CREATE] Treino ${newWorkout.rowNumber} criado`);
-  res.json({ success: true, RowNumber: newWorkout.rowNumber });
-});
+const SHEETS_URL = process.env.SHEETS_URL || 'https://script.google.com/macros/s/AKfycbwFELy9Ubi7SV33brESibsVRbmGp9GIsH9GJYvNEjBKlkBg5va5ny00ookFcXqMsZ1N/exec';
 
-// UPDATE
-app.post('/api/workouts/update', (req, res) => {
-  const { RowNumber, Exercicio, Series, Repeticoes, Carga, Data, Observacao } = req.body;
-  if (!RowNumber) return res.status(400).json({ error: 'RowNumber obrigatório.' });
-  const db = loadDB();
-  const idx = db.workouts.findIndex(w => w.rowNumber === Number(RowNumber));
-  if (idx === -1) return res.status(404).json({ error: 'Treino não encontrado.' });
-  db.workouts[idx] = { rowNumber: Number(RowNumber), exercise: Exercicio, sets: Series, reps: Repeticoes, weight: Carga, date: Data, notes: Observacao || '' };
-  saveDB(db);
-  console.log(`[UPDATE] Treino ${RowNumber} atualizado`);
-  res.json({ success: true });
-});
+async function sheets(action, data = {}) {
+  const r = await fetch(SHEETS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ ...data, action }),
+    redirect: 'follow'
+  });
+  return r.json();
+}
 
-// DELETE
-app.post('/api/workouts/delete', (req, res) => {
-  const { RowNumber } = req.body;
-  if (!RowNumber) return res.status(400).json({ error: 'RowNumber obrigatório.' });
-  const db = loadDB();
-  db.workouts = db.workouts.filter(w => w.rowNumber !== Number(RowNumber));
-  saveDB(db);
-  console.log(`[DELETE] Treino ${RowNumber} removido`);
-  res.json({ success: true });
-});
+const handle = (action) => async (req, res) => {
+  try {
+    const out = await sheets(action, req.body || {});
+    if (out && out.error) return res.status(400).json(out);
+    console.log(`[${action.toUpperCase()}] ok`);
+    res.json(out);
+  } catch (e) {
+    console.error(`[${action}]`, e);
+    res.status(500).json({ error: 'Falha ao acessar a planilha.' });
+  }
+};
 
-// PROFILE GET
-app.get('/api/profile', (req, res) => {
-  const db = loadDB();
-  res.json(db.profile);
-});
+app.post('/api/workouts/read', handle('read'));
+app.get('/api/workouts/read', handle('read'));
+app.post('/api/workouts/create', handle('create'));
+app.post('/api/workouts/update', handle('update'));
+app.post('/api/workouts/delete', handle('delete'));
+
+
+
+
+
+
 
 // PROFILE UPDATE
 app.post('/api/profile/update', (req, res) => {
